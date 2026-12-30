@@ -1,0 +1,27 @@
+# Copy this file to .dev.vars for local development with live connectors.
+# Never commit .dev.vars with real credentials.
+
+APP_URL=http://localhost:8787
+DEMO_MODE=true
+
+# Optional Bearer token protecting /mcp and /api/* (leave empty for open local dev)
+AUTH_TOKEN=
+
+# Optional default site URL audited during scheduled syncs
+DEFAULT_SITE_URL=https://example.com
+
+# Google Search Console (Service Account with Search Console Read permission)
+GSC_SITE_URL=sc-domain:example.com
+GSC_CLIENT_EMAIL=citedock@your-gcp-project.iam.gserviceaccount.com
+GSC_PRIVATE_KEY="-----BEGIN PRIVATE KEY-----\nYOUR_PKCS8_PRIVATE_KEY_HERE\n-----END PRIVATE KEY-----\n"
+
+# Bing Webmaster Tools API
+BING_SITE_URL=https://example.com/
+BING_API_KEY=
+
+# Cloudflare GraphQL Analytics (Zone -> Analytics:Read)
+CF_ZONE_ID=
+CF_API_TOKEN=
+
+# Optional Google PageSpeed Insights v5 API Key (for higher CWV quotas)
+GOOGLE_PAGESPEED_API_KEY=

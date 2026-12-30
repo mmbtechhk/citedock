@@ -1,0 +1,26 @@
+{
+  "name": "citedock",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Open-source deterministic SEO + GEO toolkit and self-hosted Cloudflare Workers platform",
+  "homepage": "https://github.com/mmbtechhk/citedock#readme",
+  "bugs": {
+    "url": "https://github.com/mmbtechhk/citedock/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/mmbtechhk/citedock.git"
+  },
+  "license": "MIT",
+  "type": "module",
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "pnpm -r --if-present build",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "test": "pnpm -r --if-present test",
+    "dev": "pnpm -r --parallel --if-present dev"
+  }
+}

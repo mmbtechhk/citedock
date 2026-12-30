@@ -1,0 +1,23 @@
+# CiteDock
+
+> Open-source (MIT) deterministic SEO + GEO toolkit and self-hosted Cloudflare Workers + D1 search analytics platform. Audits 5 GEO dimensions, 18 technical SEO checks, a 14-bot 3-tier AI crawler matrix, /llms.txt quality, Fix Kits, competitor battlecards, JS render-gap, and Core Web Vitals with $0 LLM token cost, exposed via CLI, local & remote MCP servers, a GitHub Action, and a Swiss editorial dashboard.
+
+## Documentation
+
+- [Complete Single-File Reference (llms-full.txt)](https://raw.githubusercontent.com/mmbtechhk/citedock/main/docs/llms-full.txt): Self-contained technical specification of all CLI flags, MCP tools, @citedock/core APIs, Cloudflare Worker routes, D1 schema, and deployment steps
+- [README](https://raw.githubusercontent.com/mmbtechhk/citedock/main/README.md): Project overview, 3-path Quick Start (CLI, MCP, Cloudflare Workers), MIT open-source scope, and Citely Cloud sponsor
+- [Features & Technical Reference](https://raw.githubusercontent.com/mmbtechhk/citedock/main/docs/features.md): Detailed scoring rubrics (5 GEO dimensions, 18 SEO checks), 14-bot AI crawler matrix, 4-artifact Fix Kit, CLI flags, GitHub Action inputs, and GEO Funnel insights
+- [MCP Integration Guide](https://raw.githubusercontent.com/mmbtechhk/citedock/main/docs/mcp.md): Copy-paste configs for Claude Desktop, Claude Code, Cursor, and Antigravity for both local stdio (@citedock/mcp, 6 tools) and remote Worker (/mcp, 8 tools)
+- [Cloudflare Workers + D1 Deploy Runbook](https://raw.githubusercontent.com/mmbtechhk/citedock/main/docs/deploy.md): Deterministic, AI-agent-runnable step-by-step guide for D1 migrations, Wrangler secrets, Cloudflare Access, GSC/Bing/CF-Bot connectors, and verification
+- [Architecture](https://raw.githubusercontent.com/mmbtechhk/citedock/main/docs/architecture.md): Monorepo boundaries (@citedock/core universal vs @citedock/core/node), Mermaid diagram, D1 tables, Worker route map, and SSRF security model
+
+## Repository & Governance
+
+- [AGENTS.md](https://raw.githubusercontent.com/mmbtechhk/citedock/main/AGENTS.md): Instructions for AI coding agents working inside the CiteDock monorepo
+- [CONTRIBUTING.md](https://raw.githubusercontent.com/mmbtechhk/citedock/main/CONTRIBUTING.md): Local pnpm workflow, runtime purity rules, and PR checklist
+- [SECURITY.md](https://raw.githubusercontent.com/mmbtechhk/citedock/main/SECURITY.md): SSRF defenses, self-hosted hardening guidance, and vulnerability reporting
+- [CHANGELOG.md](https://raw.githubusercontent.com/mmbtechhk/citedock/main/CHANGELOG.md): Release history starting at v0.1.0
+
+## Sponsor
+
+- [Citely Cloud](https://mmbtechhk.com): Managed multi-LLM brand visibility tracking across ChatGPT, Claude, Perplexity, and Gemini for Hong Kong & Taiwan teams

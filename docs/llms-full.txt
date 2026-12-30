@@ -1,0 +1,191 @@
+# CiteDock — Complete Technical Reference (`llms-full.txt`)
+
+> CiteDock is an MIT-licensed open-source deterministic SEO + GEO (Generative Engine Optimization) toolkit and self-hosted Cloudflare Workers + D1 search analytics platform. It requires $0 in LLM API calls and runs in Node.js 22+, CI pipelines, AI coding assistants via MCP, and Cloudflare's free-tier Workers + D1 stack.
+
+Repository: `https://github.com/mmbtechhk/citedock`
+License: MIT (Copyright 2026 CiteDock Contributors)
+Version: `0.1.0`
+Toolchain: Node.js `>=22.0.0`, `pnpm@11.17.0`
+
+---
+
+## 1. Monorepo Structure & Packages
+
+- `packages/core` (`@citedock/core`, v0.1.0):
+  - `@citedock/core` (root export `.`): 100% universal ESM package running identically in Node.js 22 and Cloudflare Workers (`workerd`). Zero `node:*` imports, zero `Buffer`. Uses `node-html-parser` and standard Web APIs.
+  - `@citedock/core/node` (subpath `./node`): Node.js 22 enhanced adapter providing DNS-pinned SSRF fetching and isolated Headless Chrome CDP render-gap inspection.
+- `packages/cli` (`citedock`, v0.1.0, bin `citedock` -> `./dist/bin.js`): Command-line auditor, competitor battlecard, bounded site crawler, and Fix Kit file generator.
+- `packages/mcp` (`@citedock/mcp`, v0.1.0, bin `citedock-mcp` -> `./dist/bin.js`): Zero-dependency JSON-RPC 2.0 stdio MCP server exposing 6 read-only audit tools.
+- `apps/cloudflare` (`@citedock/cloudflare`, v0.1.0, private): Single Cloudflare Worker (`citedock`, `compatibility_date: "2025-04-01"`, zero `nodejs_compat`) with D1 (`citedock-db`), daily Cron (`0 3 * * *`), Web-Crypto RS256 GSC + Bing + Cloudflare 14-bot GraphQL connectors, 4-tab Swiss Editorial GEO Funnel Dashboard (`/`), `/llms.txt`, `/llms-full.txt`, and Remote Streamable HTTP MCP (`POST /mcp`, 8 tools).
+- `.github/workflows/ci.yml`: Workspace CI running `pnpm install --frozen-lockfile`, `pnpm build`, `pnpm typecheck`, `pnpm test`.
+- `.github/actions/citedock-audit/action.yml`: Reusable composite GitHub Action running `citedock check` or `citedock site` with CI score gates and `$GITHUB_STEP_SUMMARY` Markdown output.
+
+---
+
+## 2. Deterministic Audit Capabilities (`@citedock/core`)
+
+Every audit is strictly deterministic (`analysis: "deterministic"`, `tokenUsage: 0`):
+
+### 2.1 GEO Scoring (`geo-2027-v1`, 0–100 + Grade A–D)
+5 weighted dimensions:
+1. `crawlability` (20%): HTTP status, `noindex`, `robots.txt` access, sitemap presence.
+2. `readability` (25%): Extractable text volume (`MIN_READABLE_UNITS = 120`), prose quality, content density.
+3. `structure` (20%): Heading hierarchy, lists/tables, FAQ/definition patterns, canonical, viewport.
+4. `citability` (25%): Direct answer openings, concrete facts/numbers, FAQ pairs, `/llms.txt` quality.
+5. `entity` (10%): JSON-LD `@graph` / `@id` cross-linking, authoritative `sameAs`, author/publisher, freshness.
+
+Gate caps: `fetchFailed: 0`, `blockedAll: 20`, `emptyBody: 20`. Supported `purpose` overrides: `auto`, `brand`, `product`, `article`, `tool`.
+
+### 2.2 Technical SEO Scoring (`seo-2027-v1`, 0–100 + Grade A–D)
+18 checks across 3 categories:
+- `content` (Content Usability, 45%)
+- `technical` (Technical Foundations, 35%)
+- `relevance` (Topic & Metadata Alignment, 20%)
+
+### 2.3 14-Bot 3-Tier AI Crawler & Agent Matrix (`AI_ECOSYSTEM_BOTS`)
+Evaluated with RFC 9309 exact product-token precedence (`allowed`, `implicit_allowed`, `partial`, `blocked`; policy profiles `open`, `search_only`, `restricted`, `blocked_all`):
+- **AI Search & Citation (5):** `OAI-SearchBot` (OpenAI), `Claude-SearchBot` (Anthropic), `PerplexityBot` (Perplexity), `Googlebot` (Google), `Bingbot` (Microsoft)
+- **User-Triggered AI Agents (4):** `ChatGPT-User` (OpenAI), `Claude-User` (Anthropic), `Perplexity-User` (Perplexity), `MistralAI-User` (Mistral)
+- **AI Model Training (5):** `GPTBot` (OpenAI), `ClaudeBot` (Anthropic), `Google-Extended` (Google), `Applebot-Extended` (Apple), `Meta-ExternalAgent` (Meta)
+
+Also audits:
+- `Content-Signal` (`ai-train`, `search`, `ai-input`), `tdm-reservation` / `tdm-policy`, meta robots / `X-Robots-Tag` (`noai`, `noimageai`, `nosnippet`, `noindex`, `max-snippet`).
+- `/llms.txt` & `/llms-full.txt` structural quality linter (0–100, Grade A–D / `missing`, SPA `invalid_html` detection, markdown `<link rel="alternate" type="text/markdown">` discovery).
+- Bilingual `hreflang` audit (BCP-47 validation, self-reference, `x-default`, `zh-HK`/`zh-TW`/`zh-Hant` + `en` coverage).
+- JSON-LD Entity Graph & E-E-A-T audit (`@graph`, `@id`, `sameAs`, author, publisher, `datePublished`/`dateModified` freshness).
+- CWV HTML readiness & security headers (render-blocking head scripts, image dimensions/alt, preloads, HTTPS, `HSTS`, `CSP`, `X-Content-Type-Options`, `X-Frame-Options`).
+- SERP (CJK-aware display width) & Open Graph / Twitter Card preview.
+- Static CSR render-gap heuristic (`analyzeStaticRenderGap`) + Node-only isolated Headless Chrome CDP DOM diff (`analyzeRenderGapNode`).
+- Google PageSpeed Insights v5 + CrUX real-user CWV fetcher (`fetchPageSpeedCwv`).
+
+### 2.4 Copyable 4-Artifact Fix Kit (`buildFixKit`, `fix-kit-v1`)
+1. `llmsTxt` (`llms.txt`): Markdown discovery index populated from real title, description, same-origin links, H2 topics, sitemap, and robots links.
+2. `robotsTxt` (`robots.txt`): Two presets — `search_only` (default: allows AI Search & User Agents, blocks Model Training, emits `Content-Signal`) and `allow_all` — while preserving existing wildcard private `Disallow` paths and `Sitemap` directives.
+3. `jsonLd` (`schema.jsonld`): Valid RFC 8259 linked JSON-LD `@graph` (`Organization`, `WebSite`, `WebPage`, auto-extracted `FAQPage`), XSS-escaped (`\u003c`, `\u003e`, `\u0026`, `\u2028`, `\u2029`).
+4. `metaHead` (`meta-head.html`): Canonical, description, viewport, OG/Twitter tags, `llms.txt` alternate link, and `hreflang` tags.
+
+### 2.5 Exported TypeScript API Surface
+- `@citedock/core`: `auditUrl`, `auditFromFetch`, `compareUrls`, `compareAuditReports`, `auditSite`, `fetchPageSpeedCwv`, `parsePsiPayload`, `clearPsiCache`, `PsiUrlBlockedError`, `analyzeStaticRenderGap`, `computeRenderGapReport`, `extractDomSnapshot`, `analyzeStaticCsrSignals`, `validatePublicUrl`, `assertPublicUrl`, `isBlockedHost`, `normalizeUrl`, `SsrfBlockedError`, `safeFetch`, `fetchSiteBundle`, `AI_ECOSYSTEM_BOTS`, `analyzeAiEcosystem`, `lintLlmsTxt`, `parseContentSignals`, `analyzeSeo2027`, `buildFixKit`, `GEO_DIMENSION_IDS`, `GEO_DIMENSION_LABELS`.
+- `@citedock/core/node`: `createNodeSafeFetch`, `resolvePublicHost`, `analyzeRenderGapNode`, `findChromeBinary`, `isAllowedBrowserRequest`, `renderWithIsolatedChrome`, `clearRenderGapCache`.
+
+---
+
+## 3. CLI Reference (`citedock`)
+
+Binary: `citedock` (install/run via `npx citedock ...` or `node packages/cli/dist/bin.js ...`). Respects `NO_COLOR`.
+Global flags: `-h` / `--help`, `-v` / `--version`.
+Exit codes: `0` pass, `1` CI threshold failed (`--min-geo` or `--min-seo`), `2` usage / SSRF / network error.
+
+### Commands
+- `citedock check <url> [--json] [--markdown] [--min-geo <0-100>] [--min-seo <0-100>] [--cwv] [--strategy mobile|desktop] [--render-gap] [--purpose auto|brand|product|article|tool] [--timeout <ms>]`
+  - `--json` emits top-level `AuditReport` (`geo`, `seo`, `intelligence`, `fixKit`, `renderRisk`) plus optional `cwv`, `renderGap`, `thresholds`.
+- `citedock compare <your-url> <competitor-url> [--json] [--markdown] [--purpose auto|brand|product|article|tool] [--timeout <ms>]`
+- `citedock site <url> [--max-pages <1-10>] [--json] [--markdown] [--min-geo <0-100>] [--min-seo <0-100>] [--purpose auto|brand|product|article|tool] [--timeout <ms>]`
+- `citedock fix-kit <url> [--out <dir>] [--robots-preset search_only|allow_all] [--json] [--markdown] [--purpose auto|brand|product|article|tool] [--timeout <ms>]`
+  - `--out <dir>` writes `llms.txt`, `robots.txt`, `schema.jsonld`, and `meta-head.html`.
+
+---
+
+## 4. MCP Servers (Protocol `2025-03-26` & `2024-11-05`)
+
+Methods supported on both local and remote servers: `initialize`, `notifications/initialized`, `ping`, `tools/list`, `tools/call`.
+
+### 4.1 Local Stdio MCP (`@citedock/mcp`, bin `citedock-mcp` — 6 Tools)
+Config snippet:
+```json
+{
+  "mcpServers": {
+    "citedock": {
+      "command": "npx",
+      "args": ["-y", "@citedock/mcp"]
+    }
+  }
+}
+```
+Tools:
+1. `audit_url`: required `url`; optional `purpose` (`auto|brand|product|article|tool`), `includeFixKit` (bool, default `true`), `probeLlmsFull` (bool, default `true`), `timeoutMs` (`1000..60000`).
+2. `compare_urls`: required `yourUrl`, `competitorUrl`; optional `purpose`, `timeoutMs` (`1000..60000`).
+3. `audit_site`: required `url`; optional `maxPages` (`1..10`, default `5`), `purpose`, `timeoutMs` (`1000..60000`).
+4. `generate_fix_kit`: required `url`; optional `robotsPreset` (`search_only|allow_all`, default `search_only`), `purpose`, `timeoutMs` (`1000..60000`).
+5. `check_render_gap`: required `url`; optional `force` (bool), `timeoutMs` (`1000..45000`).
+6. `check_cwv`: required `url`; optional `strategy` (`mobile|desktop`, default `mobile`), `force` (bool), `timeoutMs` (`1000..60000`).
+
+### 4.2 Remote Cloudflare Worker MCP (`POST https://<your-worker>/mcp` — 8 Tools)
+Auth: `Authorization: Bearer <AUTH_TOKEN>` (required when `AUTH_TOKEN` secret is set; open in local demo mode).
+Tools:
+1. `audit_url`: required `url`; optional `purpose`, `save` (bool: persist audit to D1).
+2. `compare_urls`: required `yourUrl`, `competitorUrl`.
+3. `audit_site`: required `url`; optional `maxPages` (`1..10`, default `5`).
+4. `generate_fix_kit`: required `url`; optional `robotsPreset` (`search_only|allow_all`).
+5. `get_geo_funnel`: optional `days` (`1..365`, default `28`), `limit` (`1..100`, default `25`). Joins D1 `ai_crawler_hits` x `page_audits` x `daily_search_metrics`.
+6. `get_quick_wins`: optional `days` (`1..365`, default `28`), `minImpressions` (`>=10`, default `200`), `limit` (`1..50`, default `10`). High-impression queries at positions 4–15 with low CTR.
+7. `get_ai_crawler_activity`: optional `days` (`1..365`, default `28`). 14-bot breakdown, 2xx vs 4xx/5xx health, and AI blind-spot pages.
+8. `get_content_decay`: optional `minPriorClicks` (`>=1`, default `15`), `minDropPercent` (`>=5`, default `15`), `limit` (`1..50`, default `10`). Recent 28d vs prior 28d click drops enriched with GEO score and AI hits.
+
+---
+
+## 5. Self-Hosted Cloudflare Workers + D1 Platform (`apps/cloudflare`)
+
+### 5.1 Wrangler & D1 Configuration
+- Worker name: `citedock`, entry: `src/index.ts`, `compatibility_date: "2025-04-01"`
+- Cron trigger: `0 3 * * *` (daily 03:00 UTC incremental sync)
+- D1 binding: `DB`, `database_name: "citedock-db"`, `migrations_dir: "migrations"`
+- Tables (`migrations/0001_init.sql`): `properties`, `daily_search_metrics` (UNIQUE `(property_id, source, date, page_url, query)`), `ai_crawler_hits` (UNIQUE `(property_id, date, page_url, bot_name)`), `page_audits`, `sync_runs`.
+
+### 5.2 Commands
+```bash
+pnpm install && pnpm build
+npx wrangler d1 create citedock-db                      # paste database_id into apps/cloudflare/wrangler.jsonc
+pnpm --filter @citedock/cloudflare db:migrate:local     # wrangler d1 migrations apply DB --local
+pnpm --filter @citedock/cloudflare db:migrate:remote    # wrangler d1 migrations apply DB --remote
+pnpm --filter @citedock/cloudflare dev                  # wrangler dev --local (Demo Mode ready immediately)
+pnpm --filter @citedock/cloudflare build                # wrangler deploy --dry-run --outdir dist
+pnpm --filter @citedock/cloudflare deploy               # wrangler deploy
+```
+
+### 5.3 Environment Variables (`wrangler.jsonc` `vars`) & Secrets (`wrangler secret put`)
+- Non-secret `vars`: `APP_URL`, `DEMO_MODE` (`"true"` locally, `"false"` in production), `DEFAULT_SITE_URL`, `GSC_SITE_URL`, `BING_SITE_URL`, `CF_ZONE_ID`.
+- Secrets (`wrangler secret put <NAME>`): `AUTH_TOKEN`, `GSC_CLIENT_EMAIL`, `GSC_PRIVATE_KEY` (PKCS#8 PEM signed via pure Web Crypto `crypto.subtle` RS256), `BING_API_KEY`, `CF_API_TOKEN` (`Zone -> Analytics:Read`), `GOOGLE_PAGESPEED_API_KEY` (optional).
+
+### 5.4 Worker HTTP Routes
+- Public:
+  - `GET /` — Built-in 4-tab Swiss Editorial Dashboard (GEO Funnel & Insights, Live URL Audit & Fix Kit, Competitor Battlecard, Connect MCP & Sync)
+  - `GET /api/health` — Service status, live/demo mode, D1 binding, connector status
+  - `GET /llms.txt` and `GET /llms-full.txt` — Dynamic machine-readable Worker docs
+- Remote MCP:
+  - `POST /mcp` (`OPTIONS /mcp` CORS, `GET /mcp` 405 info) — Streamable HTTP JSON-RPC 2.0 (Bearer `AUTH_TOKEN` when set)
+- API (Bearer `AUTH_TOKEN` when set; SSRF-blocked URLs return HTTP 400):
+  - `GET /api/overview` (`?days=28&mode=demo`)
+  - `GET /api/funnel` (`?days=28&limit=50`)
+  - `GET /api/insights` (`?days=28` -> `quickWins`, `contentDecay`, `cannibalization`, `aiBlindSpots`)
+  - `GET /api/crawlers` (`?days=28`)
+  - `GET /api/sync-status` (`?limit=20`)
+  - `POST /api/sync` (`{ mode?: "incremental"|"backfill", sources?: ("gsc"|"bing"|"cf-bots"|"audit")[] }`)
+  - `POST /api/audit` (`{ url, purpose?: "auto"|"brand"|"product"|"article"|"tool", save?: boolean }`)
+  - `POST /api/compare` (`{ yourUrl, competitorUrl }`)
+  - `POST /api/site-audit` (`{ url, maxPages?: 1..10 }`)
+  - `POST /api/fix-kit` (`{ url, robotsPreset?: "search_only"|"allow_all" }`)
+  - `POST /api/cwv` (`{ url, strategy?: "mobile"|"desktop" }`)
+
+---
+
+## 6. Reusable GitHub Action (`.github/actions/citedock-audit`)
+
+Inputs: `url` (required), `mode` (`check`|`site`, default `check`), `min-geo`, `min-seo`, `max-pages` (`5`), `cwv` (`false`), `strategy` (`mobile`), `render-gap` (`false`), `purpose` (`auto`), `node-version` (`22`), `citedock-version` (`latest`).
+Outputs: `exit-code`, `markdown-path`. Appends Markdown report to `$GITHUB_STEP_SUMMARY`.
+
+---
+
+## 7. Security & Privacy Invariants
+
+- SSRF blocking (`validatePublicUrl` / `assertPublicUrl`) rejects localhost, loopback, RFC 1918 private ranges, cloud metadata (`169.254.169.254`), IPv6 ULA/link-local, `.local`/`.internal`, credentials in URLs, and non-`http:`/`https:` schemes on initial requests and redirect hops.
+- Node.js adapter (`@citedock/core/node`) adds DNS pre-resolution + IP pinning and Chrome CDP subresource request interception.
+- Zero third-party telemetry or hidden LLM API calls.
+
+---
+
+## 8. Open-Source Scope & Sponsor
+
+- **Included (MIT):** Deterministic technical SEO + GEO auditing, 14-bot AI crawler matrix, Fix Kit generator, competitor battlecard, bounded multi-page crawl, JS render-gap + PSI CWV checks, local & remote MCP servers, reusable GitHub Action, and self-hosted Cloudflare Workers + D1 search analytics & GEO Funnel.
+- **Out of Scope by Design:** Multi-LLM scheduled prompt polling (tracking brand answers across ChatGPT/Claude/Perplexity/Gemini over time), Greater China proprietary media citation graphs, and managed multi-tenant team hosting.
+- **Sponsor:** **Citely Cloud** (`https://mmbtechhk.com`) — managed multi-LLM brand visibility tracking across ChatGPT, Claude, Perplexity, and Gemini for Hong Kong & Taiwan teams.

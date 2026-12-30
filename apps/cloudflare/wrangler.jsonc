@@ -1,0 +1,43 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "citedock",
+  "main": "src/index.ts",
+  "compatibility_date": "2025-04-01",
+  "observability": {
+    "enabled": true
+  },
+  "triggers": {
+    // Daily 03:00 UTC incremental sync (GSC + Bing + Cloudflare AI Bots + Top Page Audits)
+    "crons": ["0 3 * * *"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "citedock-db",
+      // Replace with your real database_id from `wrangler d1 create citedock-db` before deploying
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    // Public base URL of your deployed Worker (used in /llms.txt and MCP config snippets)
+    "APP_URL": "http://localhost:8787",
+    // Set to "false" in production once your D1 database & connectors are configured
+    "DEMO_MODE": "true",
+    // Optional site URL to audit automatically on scheduled runs (e.g. "https://example.com")
+    "DEFAULT_SITE_URL": "",
+    // Optional Google Search Console property (e.g. "sc-domain:example.com" or "https://example.com/")
+    "GSC_SITE_URL": "",
+    // Optional Bing Webmaster site URL (e.g. "https://example.com/")
+    "BING_SITE_URL": "",
+    // Optional Cloudflare Zone ID for 14-bot AI crawler analytics
+    "CF_ZONE_ID": ""
+  }
+  // Set sensitive credentials as Cloudflare Worker secrets (`wrangler secret put <NAME>`):
+  // - AUTH_TOKEN                Optional Bearer token protecting /mcp and private /api/* routes
+  // - GSC_CLIENT_EMAIL          Google Cloud Service Account email (webmasters.readonly access)
+  // - GSC_PRIVATE_KEY           Google Cloud Service Account PKCS#8 PEM private key
+  // - BING_API_KEY              Bing Webmaster Tools API key
+  // - CF_API_TOKEN              Cloudflare API token with Zone -> Analytics:Read
+  // - GOOGLE_PAGESPEED_API_KEY  Optional Google PageSpeed Insights v5 API key
+}

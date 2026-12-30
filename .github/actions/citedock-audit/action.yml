@@ -1,0 +1,135 @@
+name: CiteDock SEO + GEO Audit
+description: Run deterministic 2027 SEO + GEO audits (single URL or bounded multi-page site crawl) with CI score gates and GitHub Job Summary reporting.
+
+inputs:
+  url:
+    description: Public HTTP/HTTPS URL to audit
+    required: true
+  mode:
+    description: Audit mode — `check` (single URL) or `site` (bounded multi-page crawl)
+    required: false
+    default: check
+  min-geo:
+    description: Minimum GEO score threshold (0-100); fails step when below threshold
+    required: false
+    default: ""
+  min-seo:
+    description: Minimum SEO score threshold (0-100); fails step when below threshold
+    required: false
+    default: ""
+  max-pages:
+    description: Maximum pages to crawl when mode is `site` (1-10)
+    required: false
+    default: "5"
+  cwv:
+    description: Include Google PageSpeed Insights v5 + CrUX Core Web Vitals (`check` mode only)
+    required: false
+    default: "false"
+  strategy:
+    description: PageSpeed Insights strategy (`mobile` or `desktop`) when `cwv` is true
+    required: false
+    default: mobile
+  render-gap:
+    description: Run Raw HTML vs JS-rendered DOM AI Bot Blind-Spot check (`check` mode only)
+    required: false
+    default: "false"
+  purpose:
+    description: Page-purpose override (`auto`, `brand`, `product`, `article`, or `tool`)
+    required: false
+    default: auto
+  node-version:
+    description: Node.js version to run the CiteDock CLI
+    required: false
+    default: "22"
+  citedock-version:
+    description: npm package version for `citedock` CLI (ignored if local dist/bin.js is present)
+    required: false
+    default: latest
+
+outputs:
+  exit-code:
+    description: Exit code returned by citedock (`0` pass, `1` threshold failed, `2` error)
+    value: ${{ steps.audit.outputs.exit-code }}
+  markdown-path:
+    description: Path to the generated Markdown audit report
+    value: ${{ steps.audit.outputs.markdown-path }}
+
+runs:
+  using: composite
+  steps:
+    - name: Setup Node.js
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ inputs.node-version }}
+
+    - name: Run CiteDock Audit
+      id: audit
+      shell: bash
+      env:
+        INPUT_URL: ${{ inputs.url }}
+        INPUT_MODE: ${{ inputs.mode }}
+        INPUT_MIN_GEO: ${{ inputs.min-geo }}
+        INPUT_MIN_SEO: ${{ inputs.min-seo }}
+        INPUT_MAX_PAGES: ${{ inputs.max-pages }}
+        INPUT_CWV: ${{ inputs.cwv }}
+        INPUT_STRATEGY: ${{ inputs.strategy }}
+        INPUT_RENDER_GAP: ${{ inputs.render-gap }}
+        INPUT_PURPOSE: ${{ inputs.purpose }}
+        INPUT_CITEDOCK_VERSION: ${{ inputs.citedock-version }}
+        ACTION_PATH: ${{ github.action_path }}
+        NO_COLOR: "1"
+      run: |
+        set -euo pipefail
+
+        if [[ "$INPUT_MODE" != "check" && "$INPUT_MODE" != "site" ]]; then
+          echo "::error::Invalid mode '$INPUT_MODE'. Expected 'check' or 'site'."
+          exit 2
+        fi
+
+        REPORT_FILE="${RUNNER_TEMP:-/tmp}/citedock-audit-summary.md"
+        CMD_ARGS=("$INPUT_MODE" "$INPUT_URL" "--markdown")
+
+        if [[ -n "$INPUT_MIN_GEO" ]]; then
+          CMD_ARGS+=("--min-geo" "$INPUT_MIN_GEO")
+        fi
+        if [[ -n "$INPUT_MIN_SEO" ]]; then
+          CMD_ARGS+=("--min-seo" "$INPUT_MIN_SEO")
+        fi
+        if [[ -n "$INPUT_PURPOSE" && "$INPUT_PURPOSE" != "auto" ]]; then
+          CMD_ARGS+=("--purpose" "$INPUT_PURPOSE")
+        fi
+
+        if [[ "$INPUT_MODE" == "site" ]]; then
+          if [[ -n "$INPUT_MAX_PAGES" ]]; then
+            CMD_ARGS+=("--max-pages" "$INPUT_MAX_PAGES")
+          fi
+        else
+          if [[ "$INPUT_CWV" == "true" ]]; then
+            CMD_ARGS+=("--cwv" "--strategy" "$INPUT_STRATEGY")
+          fi
+          if [[ "$INPUT_RENDER_GAP" == "true" ]]; then
+            CMD_ARGS+=("--render-gap")
+          fi
+        fi
+
+        LOCAL_BIN="${ACTION_PATH}/../../../packages/cli/dist/bin.js"
+        set +e
+        if [[ -f "$LOCAL_BIN" ]]; then
+          node "$LOCAL_BIN" "${CMD_ARGS[@]}" > "$REPORT_FILE"
+          EXIT_CODE=$?
+        else
+          npx --yes "citedock@${INPUT_CITEDOCK_VERSION}" "${CMD_ARGS[@]}" > "$REPORT_FILE"
+          EXIT_CODE=$?
+        fi
+        set -e
+
+        if [[ -s "$REPORT_FILE" ]]; then
+          cat "$REPORT_FILE"
+          if [[ -n "${GITHUB_STEP_SUMMARY:-}" ]]; then
+            cat "$REPORT_FILE" >> "$GITHUB_STEP_SUMMARY"
+          fi
+        fi
+
+        echo "exit-code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+        echo "markdown-path=${REPORT_FILE}" >> "$GITHUB_OUTPUT"
+        exit "$EXIT_CODE"
