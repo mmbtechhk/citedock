@@ -23,6 +23,16 @@
 > **Is it for you? Ask an AI; it reads the docs first:**
 > [Ask Claude](https://claude.ai/new?q=Read%20https%3A%2F%2Fraw.githubusercontent.com%2Fmmbtechhk%2Fcitedock%2Fmain%2Fdocs%2Fllms-full.txt%20and%20help%20me%20decide%20whether%20CiteDock%20fits%20my%20SEO%20and%20GEO%20workflow.%20Summarize%20the%20CLI%2C%20MCP%20server%2C%20and%20Cloudflare%20Workers%20%2B%20D1%20setup.) · [Ask ChatGPT](https://chatgpt.com/?q=Read%20https%3A%2F%2Fraw.githubusercontent.com%2Fmmbtechhk%2Fcitedock%2Fmain%2Fdocs%2Fllms-full.txt%20and%20help%20me%20decide%20whether%20CiteDock%20fits%20my%20SEO%20and%20GEO%20workflow.%20Summarize%20the%20CLI%2C%20MCP%20server%2C%20and%20Cloudflare%20Workers%20%2B%20D1%20setup.) · [Read `docs/llms-full.txt`](docs/llms-full.txt)
 
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/images/dashboard-dark.png" />
+    <source media="(prefers-color-scheme: light)" srcset="docs/images/dashboard-light.png" />
+    <img alt="CiteDock GEO Funnel Dashboard" src="docs/images/dashboard-light.png" width="100%" />
+  </picture>
+  <br />
+  <em>Self-hosted GEO Funnel Dashboard on Cloudflare Workers + D1 (Light &amp; Dark themes, 30-day Demo Mode included).</em>
+</p>
+
 ---
 
 ## Why CiteDock?
@@ -37,6 +47,19 @@ CiteDock puts the entire deterministic technical SEO + Generative Engine Optimiz
 - **AI Bot JS Render-Gap & Core Web Vitals:** Compare raw HTML against isolated Headless Chrome DOM snapshots (`--render-gap`) and fetch Google PageSpeed Insights v5 + CrUX metrics (`--cwv`).
 - **Unified GEO Funnel on Cloudflare Workers + D1:** Retain Google Search Console + Bing Webmaster history beyond 16 months in your own D1 database, join it with Cloudflare 14-bot AI crawler logs and on-page GEO/SEO scores, and surface **Quick Wins**, **Content Decay**, **Keyword Cannibalization**, and **AI Crawler Blind Spots** in a clean Swiss editorial dashboard.
 - **MCP Native (Local & Remote):** Plug 6 local audit tools (`@citedock/mcp`) or 8 remote audit + private D1 analytics tools (`POST /mcp`) directly into Claude, Cursor, or Antigravity.
+
+### Live URL Audit, 14-Bot Matrix & Fix Kit
+
+<details>
+<summary>Preview the full deterministic URL Audit, 14-Bot AI Crawler Matrix, and Deployable Fix Kit UI</summary>
+
+<p align="center">
+  <img alt="CiteDock Live URL Audit, 14-Bot AI Crawler Matrix, and Deployable Fix Kit" src="docs/images/live-audit-fixkit.png" width="100%" />
+  <br />
+  <em>Zero-LLM URL audit showing 5-dimension GEO scoring, <code>llms.txt</code> quality check, 14-bot access matrix, and copyable Fix Kit artifacts.</em>
+</p>
+
+</details>
 
 ---
 
