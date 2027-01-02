@@ -12,6 +12,26 @@
     "directory": "packages/cli"
   },
   "license": "MIT",
+  "publishConfig": {
+    "access": "public"
+  },
+  "keywords": [
+    "seo",
+    "geo",
+    "generative-engine-optimization",
+    "ai-search",
+    "llms-txt",
+    "robots-txt",
+    "ai-crawlers",
+    "audit",
+    "cli",
+    "schema-org",
+    "json-ld",
+    "hreflang",
+    "core-web-vitals",
+    "pagespeed-insights",
+    "ci"
+  ],
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
@@ -26,7 +46,9 @@
     }
   },
   "files": [
-    "dist"
+    "dist",
+    "README.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=22.0.0"
@@ -37,7 +59,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@citedock/core": "workspace:*"
+    "@citedock/core": "workspace:^"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",

@@ -30,7 +30,7 @@ importers:
   packages/cli:
     dependencies:
       '@citedock/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
     devDependencies:
       '@types/node':
@@ -62,7 +62,7 @@ importers:
   packages/mcp:
     dependencies:
       '@citedock/core':
-        specifier: workspace:*
+        specifier: workspace:^
         version: link:../core
     devDependencies:
       '@types/node':
